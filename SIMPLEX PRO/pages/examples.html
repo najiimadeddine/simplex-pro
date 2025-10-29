@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exemples - SimplexPro</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/components/navbar.css">
+    <link rel="stylesheet" href="../css/components/animations.css">
+    <link rel="stylesheet" href="../css/components/tableaux.css">
+    <link rel="stylesheet" href="../css/themes/dark.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .examples-page {
+            padding: 8rem 0 4rem;
+            min-height: 100vh;
+        }
+
+        .examples-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .examples-filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--gray-light);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .example-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .example-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+
+        .example-card.featured {
+            border: 2px solid var(--accent);
+        }
+
+        .example-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .example-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--light);
+            margin: 0;
+        }
+
+        .example-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .example-category {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .example-difficulty {
+            font-size: 0.8rem;
+            color: var(--gray-light);
+        }
+
+        .example-content {
+            padding: 1.5rem;
+        }
+
+        .example-description {
+            color: var(--gray-light);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .example-problem {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Consolas', monospace;
+        }
+
+        .problem-line {
+            margin-bottom: 0.5rem;
+        }
+
+        .problem-line.objective {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .problem-line.constraint {
+            color: var(--gray-light);
+        }
+
+        .example-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-tag {
+            background: rgba(52, 168, 83, 0.2);
+            color: var(--secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .example-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .example-actions .btn {
+            flex: 1;
+        }
+
+        .quick-access {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .quick-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .quick-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .quick-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .quick-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+
+        .quick-desc {
+            font-size: 0.9rem;
+            color: var(--gray-light);
+        }
+
+        .examples-categories {
+            margin-bottom: 3rem;
+        }
+
+        .category-section {
+            margin-bottom: 3rem;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--light);
+            margin: 0;
+        }
+
+        .category-count {
+            color: var(--gray-light);
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .example-actions {
+                flex-direction: column;
+            }
+            
+            .quick-access-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-project-diagram logo-icon"></i>
+                SimplexPro
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Accueil</a></li>
+                <li><a href="lessons.html" class="nav-link">Leçons</a></li>
+                <li><a href="calculator.html" class="nav-link">Calculateur</a></li>
+                <li><a href="ai-assistant.html" class="nav-link">Assistant IA</a></li>
+                <li><a href="examples.html" class="nav-link active">Exemples</a></li>
+                <li><a href="history.html" class="nav-link">Historique</a></li>
+            </ul>
+            <div class="theme-switcher">
+                <button class="theme-btn" data-theme="dark"><i class="fas fa-moon"></i></button>
+                <button class="theme-btn" data-theme="light"><i class="fas fa-sun"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="examples-page">
+        <div class="container">
+            <div class="examples-header">
+                <h1 class="section-title">Bibliothèque d'Exemples</h1>
+                <p class="section-subtitle">
+                    Explorez une collection complète de problèmes d'optimisation linéaire résolus avec l'algorithme du Simplexe
+                </p>
+            </div>
+
+            <div class="quick-access">
+                <h3 style="text-align: center; margin-bottom: 2rem; color: var(--light);">
+                    Accès Rapide par Catégorie
+                </h3>
+                <div class="quick-access-grid">
+                    <div class="quick-item" onclick="filterExamples('production')">
+                        <i class="fas fa-industry quick-icon"></i>
+                        <div class="quick-title">Production</div>
+                        <div class="quick-desc">Optimisation industrielle</div>
+                    </div>
+                    <div class="quick-item" onclick="filterExamples('diet')">
+                        <i class="fas fa-apple-alt quick-icon"></i>
+                        <div class="quick-title">Régime</div>
+                        <div class="quick-desc">Problèmes nutritionnels</div>
+                    </div>
+                    <div class="quick-item" onclick="filterExamples('transport')">
+                        <i class="fas fa-truck quick-icon"></i>
+                        <div class="quick-title">Transport</div>
+                        <div class="quick-desc">Logistique et distribution</div>
+                    </div>
+                    <div class="quick-item" onclick="filterExamples('finance')">
+                        <i class="fas fa-chart-line quick-icon"></i>
+                        <div class="quick-title">Finance</div>
+                        <div class="quick-desc">Optimisation de portefeuille</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="examples-filters">
+                <button class="filter-btn active" data-filter="all">Tous les exemples</button>
+                <button class="filter-btn" data-filter="beginner">Débutant</button>
+                <button class="filter-btn" data-filter="intermediate">Intermédiaire</button>
+                <button class="filter-btn" data-filter="advanced">Avancé</button>
+                <button class="filter-btn" data-filter="featured">Recommandés</button>
+            </div>
+
+            <div class="examples-grid" id="examples-grid">
+            </div>
+
+            <div class="examples-categories">
+                <div class="category-section" id="production-section">
+                    <div class="category-header">
+                        <h2 class="category-title">
+                            <i class="fas fa-industry"></i>
+                            Problèmes de Production
+                        </h2>
+                        <span class="category-count" id="production-count">0 exemples</span>
+                    </div>
+                    <div class="examples-grid" id="production-grid">
+                    </div>
+                </div>
+
+                <div class="category-section" id="diet-section">
+                    <div class="category-header">
+                        <h2 class="category-title">
+                            <i class="fas fa-apple-alt"></i>
+                            Problèmes de Régime
+                        </h2>
+                        <span class="category-count" id="diet-count">0 exemples</span>
+                    </div>
+                    <div class="examples-grid" id="diet-grid">
+                    </div>
+                </div>
+
+                <div class="category-section" id="transport-section">
+                    <div class="category-header">
+                        <h2 class="category-title">
+                            <i class="fas fa-truck"></i>
+                            Problèmes de Transport
+                        </h2>
+                        <span class="category-count" id="transport-count">0 exemples</span>
+                    </div>
+                    <div class="examples-grid" id="transport-grid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/theme-manager.js"></script>
+    <script>
+        const examples = [
+            {
+                id: 1,
+                title: "Optimisation de Production Simple",
+                category: "production",
+                difficulty: "beginner",
+                featured: true,
+                description: "Maximisation du profit avec deux produits et contraintes de ressources basiques.",
+                problem: {
+                    type: "max",
+                    objective: "50x1 + 30x2",
+                    variables: ["x1", "x2"],
+                    constraints: [
+                        "2x1 + x2 ≤ 100",
+                        "x1 ≤ 40",
+                        "x2 ≤ 60"
+                    ]
+                },
+                solution: {
+                    optimalValue: 2300,
+                    variables: { x1: 20, x2: 60 },
+                    iterations: 3
+                },
+                features: ["2 variables", "3 contraintes", "Solution unique"],
+                explanation: "Problème classique d'allocation de ressources avec solution en coin."
+            },
+            {
+                id: 2,
+                title: "Problème de Régime Alimentaire",
+                category: "diet",
+                difficulty: "beginner",
+                featured: true,
+                description: "Minimisation du coût d'un régime tout en respectant les apports nutritionnels.",
+                problem: {
+                    type: "min",
+                    objective: "2x1 + 3x2",
+                    variables: ["x1", "x2"],
+                    constraints: [
+                        "3x1 + x2 ≥ 9",
+                        "x1 + 2x2 ≥ 8"
+                    ]
+                },
+                solution: {
+                    optimalValue: 13,
+                    variables: { x1: 2, x2: 3 },
+                    iterations: 2
+                },
+                features: ["Minimisation", "Contraintes ≥", "Solution diététique"],
+                explanation: "Exemple classique de problème de régime avec contraintes nutritionnelles minimales."
+            },
+            {
+                id: 3,
+                title: "Transport à Coût Minimal",
+                category: "transport",
+                difficulty: "intermediate",
+                featured: false,
+                description: "Optimisation des coûts de transport entre usines et centres de distribution.",
+                problem: {
+                    type: "min",
+                    objective: "4x11 + 3x12 + 2x13 + 5x14 + 2x21 + 4x22 + 3x23 + 1x24 + 3x31 + 2x32 + 4x33 + 3x34",
+                    variables: ["x11", "x12", "x13", "x14", "x21", "x22", "x23", "x24", "x31", "x32", "x33", "x34"],
+                    constraints: [
+                        "x11 + x12 + x13 + x14 ≤ 100",
+                        "x21 + x22 + x23 + x24 ≤ 150",
+                        "x31 + x32 + x33 + x34 ≤ 200",
+                        "x11 + x21 + x31 ≥ 80",
+                        "x12 + x22 + x32 ≥ 120",
+                        "x13 + x23 + x33 ≥ 90",
+                        "x14 + x24 + x34 ≥ 160"
+                    ]
+                },
+                solution: {
+                    optimalValue: 1250,
+                    variables: { x11: 80, x12: 20, x24: 150, x32: 100, x33: 90, x34: 10 },
+                    iterations: 8
+                },
+                features: ["12 variables", "7 contraintes", "Problème de transport"],
+                explanation: "Problème de transport classique avec multiple sources et destinations."
+            },
+            {
+                id: 4,
+                title: "Optimisation de Portefeuille",
+                category: "finance",
+                difficulty: "advanced",
+                featured: true,
+                description: "Maximisation du retour sur investissement avec contraintes de risque.",
+                problem: {
+                    type: "max",
+                    objective: "0.08x1 + 0.12x2 + 0.06x3",
+                    variables: ["x1", "x2", "x3"],
+                    constraints: [
+                        "x1 + x2 + x3 ≤ 100000",
+                        "0.02x1 + 0.04x2 + 0.01x3 ≤ 2500",
+                        "x1 ≤ 50000",
+                        "x2 ≤ 50000",
+                        "x3 ≤ 50000"
+                    ]
+                },
+                solution: {
+                    optimalValue: 9800,
+                    variables: { x1: 25000, x2: 50000, x3: 25000 },
+                    iterations: 5
+                },
+                features: ["Finance", "Contraintes de risque", "Diversification"],
+                explanation: "Optimisation de portefeuille d'investissement avec gestion du risque."
+            },
+            {
+                id: 5,
+                title: "Planification de Production Avancée",
+                category: "production",
+                difficulty: "intermediate",
+                featured: false,
+                description: "Optimisation de la production avec contraintes de capacité et de demande.",
+                problem: {
+                    type: "max",
+                    objective: "25x1 + 30x2 + 20x3",
+                    variables: ["x1", "x2", "x3"],
+                    constraints: [
+                        "2x1 + 3x2 + x3 ≤ 500",
+                        "x1 + 2x2 + 2x3 ≤ 400",
+                        "x1 ≤ 150",
+                        "x2 ≤ 100",
+                        "x3 ≤ 200",
+                        "x1 + x2 + x3 ≥ 50"
+                    ]
+                },
+                solution: {
+                    optimalValue: 6750,
+                    variables: { x1: 150, x2: 50, x3: 100 },
+                    iterations: 6
+                },
+                features: ["3 variables", "6 contraintes", "Production multi-produits"],
+                explanation: "Problème de production avec multiples contraintes de capacité et demande minimale."
+            },
+            {
+                id: 6,
+                title: "Problème de Mélange",
+                category: "production",
+                difficulty: "intermediate",
+                featured: true,
+                description: "Optimisation du mélange de matières premières pour minimiser les coûts.",
+                problem: {
+                    type: "min",
+                    objective: "40x1 + 60x2 + 80x3",
+                    variables: ["x1", "x2", "x3"],
+                    constraints: [
+                        "0.2x1 + 0.3x2 + 0.4x3 ≥ 30",
+                        "0.1x1 + 0.2x2 + 0.3x3 ≥ 20",
+                        "x1 + x2 + x3 = 100",
+                        "x1 ≤ 50",
+                        "x2 ≤ 60",
+                        "x3 ≤ 40"
+                    ]
+                },
+                solution: {
+                    optimalValue: 5200,
+                    variables: { x1: 50, x2: 30, x3: 20 },
+                    iterations: 4
+                },
+                features: ["Mélange", "Contraintes qualité", "Coût minimal"],
+                explanation: "Problème de mélange avec contraintes de qualité et quantités fixes."
+            }
+        ];
+
+        function initExamples() {
+            loadExamplesGrid();
+            setupFilters();
+            loadCategorySections();
+        }
+
+        function loadExamplesGrid(filter = 'all') {
+            const grid = document.getElementById('examples-grid');
+            let filteredExamples = examples;
+
+            if (filter !== 'all') {
+                if (filter === 'featured') {
+                    filteredExamples = examples.filter(ex => ex.featured);
+                } else {
+                    filteredExamples = examples.filter(ex => ex.difficulty === filter);
+                }
+            }
+
+            if (filteredExamples.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>Aucun exemple trouvé</h3>
+                        <p>Aucun exemple ne correspond aux filtres sélectionnés.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredExamples.map(example => createExampleCard(example)).join('');
+        }
+
+        function loadCategorySections() {
+            const categories = ['production', 'diet', 'transport', 'finance'];
+            
+            categories.forEach(category => {
+                const categoryExamples = examples.filter(ex => ex.category === category);
+                const grid = document.getElementById(`${category}-grid`);
+                const count = document.getElementById(`${category}-count`);
+                
+                if (count) {
+                    count.textContent = `${categoryExamples.length} exemple${categoryExamples.length !== 1 ? 's' : ''}`;
+                }
+                
+                if (grid) {
+                    if (categoryExamples.length === 0) {
+                        grid.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-folder-open"></i>
+                                <h3>Aucun exemple dans cette catégorie</h3>
+                                <p>Les exemples de cette catégorie seront ajoutés prochainement.</p>
+                            </div>
+                        `;
+                    } else {
+                        grid.innerHTML = categoryExamples.map(example => createExampleCard(example)).join('');
+                    }
+                }
+            });
+        }
+
+        function createExampleCard(example) {
+            return `
+                <div class="example-card ${example.featured ? 'featured' : ''}" 
+                     onclick="loadExample(${example.id})">
+                    <div class="example-header">
+                        <h3 class="example-title">${example.title}</h3>
+                        <div class="example-meta">
+                            <span class="example-category">${getCategoryLabel(example.category)}</span>
+                            <span class="example-difficulty">${getDifficultyLabel(example.difficulty)}</span>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <p class="example-description">${example.description}</p>
+                        
+                        <div class="example-problem">
+                            <div class="problem-line objective">
+                                ${example.problem.type === 'max' ? 'Max' : 'Min'} Z = ${example.problem.objective}
+                            </div>
+                            ${example.problem.constraints.map(constraint => `
+                                <div class="problem-line constraint">${constraint}</div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="example-features">
+                            ${example.features.map(feature => `
+                                <span class="feature-tag">${feature}</span>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="example-actions">
+                            <button class="btn btn-primary" onclick="event.stopPropagation(); loadExample(${example.id})">
+                                <i class="fas fa-play"></i> Résoudre
+                            </button>
+                            <button class="btn btn-secondary" onclick="event.stopPropagation(); showExampleDetails(${example.id})">
+                                <i class="fas fa-info-circle"></i> Détails
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterExamples(filter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            loadExamplesGrid(filter);
+        }
+
+        function loadExample(exampleId) {
+            const example = examples.find(ex => ex.id === exampleId);
+            if (!example) return;
+
+            localStorage.setItem('simplexpro-example', JSON.stringify(example));
+            
+            window.location.href = 'calculator.html';
+        }
+
+        function showExampleDetails(exampleId) {
+            const example = examples.find(ex => ex.id === exampleId);
+            if (!example) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h3>${example.title}</h3>
+                        <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="example-details">
+                            <div class="detail-section">
+                                <h4>Description</h4>
+                                <p>${example.description}</p>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <h4>Problème</h4>
+                                <div class="problem-display">
+                                    <div class="problem-line objective">
+                                        ${example.problem.type === 'max' ? 'Maximiser' : 'Minimiser'} Z = ${example.problem.objective}
+                                    </div>
+                                    <div class="constraints-list">
+                                        ${example.problem.constraints.map(constraint => `
+                                            <div class="problem-line constraint">${constraint}</div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <h4>Solution</h4>
+                                <div class="solution-display">
+                                    <p><strong>Valeur optimale:</strong> Z = ${example.solution.optimalValue}</p>
+                                    <p><strong>Variables:</strong> ${Object.entries(example.solution.variables)
+                                        .map(([varName, value]) => `${varName} = ${value}`)
+                                        .join(', ')}</p>
+                                    <p><strong>Itérations:</strong> ${example.solution.iterations}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <h4>Explication</h4>
+                                <p>${example.explanation}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-actions" style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button class="btn btn-primary" onclick="loadExample(${example.id}); this.parentElement.parentElement.parentElement.parentElement.remove()">
+                                <i class="fas fa-play"></i> Résoudre cet exemple
+                            </button>
+                            <button class="btn btn-secondary" onclick="this.parentElement.parentElement.parentElement.parentElement.remove()">
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                'production': 'Production',
+                'diet': 'Régime',
+                'transport': 'Transport',
+                'finance': 'Finance'
+            };
+            return labels[category] || category;
+        }
+
+        function getDifficultyLabel(difficulty) {
+            const labels = {
+                'beginner': 'Débutant',
+                'intermediate': 'Intermédiaire',
+                'advanced': 'Avancé'
+            };
+            return labels[difficulty] || difficulty;
+        }
+
+        function setupFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    filterExamples(filter);
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initExamples);
+    </script>
+</body>
+</html>

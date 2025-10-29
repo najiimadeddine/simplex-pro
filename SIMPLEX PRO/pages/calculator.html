@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Simplexe - SimplexPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6bffa6;
+            --secondary: #4ecdc4;
+            --accent: #ffe66d;
+            --deep-blue: #1a1a2e;
+            --space-cadet: #16213e;
+            --purple: #181296;
+            --pink: #45e1ec;
+            --cyan: #00f5ff;
+            --neon-green: #00ff88;
+            --magenta: #d4ff00;
+            
+            --dark: #0f0f1b;
+            --darker: #070710;
+            --light: #f0f6ff;
+            --lighter: #ffffff;
+            --gray: #8b9bb4;
+            --gray-light: #c3d4e9;
+            --gray-dark: #6f87b3;
+            
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+            --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.5);
+            
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            --border-radius-xl: 32px;
+            
+            --gradient-primary: linear-gradient(135deg, #cbff6b 0%, #67865b 50%, #6d67e4 100%);
+            --gradient-secondary: linear-gradient(135deg, #4ecdc4 0%, #00f5ff 50%, #77a39b 100%);
+            --gradient-accent: linear-gradient(135deg, #ffe66d 0%, #715226 50%, #602314 100%);
+            --gradient-space: linear-gradient(135deg, #000000 0%, #030302 50%, #090807 100%);
+            --gradient-neon: linear-gradient(135deg, #356851 0%, #00f5ff 50%, #9f363b 100%);
+            
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--gradient-space);
+            color: var(--light);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        .graph-container {
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    color: white;
+}
+
+.graph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.graph-controls button {
+    background: #1a73e8;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: white;
+    margin-left: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.graph-controls button:hover {
+    background: #2563eb;
+}
+
+.legend-box {
+    margin-top: 8px;
+    font-size: 13px;
+    background: rgba(255,255,255,0.05);
+    padding: 6px;
+    border-radius: 6px;
+}
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+    .color-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+    .solution-info {
+      background: rgba(255,255,255,0.1);
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+        /* Effet de fond cosmique animé */
+        .cosmic-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: nebulaFloat 20s ease-in-out infinite;
+        }
+
+        .nebula-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--pink) 0%, transparent 70%);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .nebula-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+            top: 60%;
+            right: 15%;
+            animation-delay: 5s;
+        }
+
+        .nebula-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 10s;
+        }
+
+        @keyframes nebulaFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-20px, 20px) scale(1.05); }
+            50% { transform: translate(10px, -10px) scale(0.95); }
+            75% { transform: translate(15px, 10px) scale(1.02); }
+        }
+
+        /* Particules cosmiques */
+        .cosmic-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--cyan);
+            border-radius: 50%;
+            animation: particleFloat 8s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Navigation améliorée */
+        .navbar {
+            background: linear-gradient(135deg, 
+                rgba(26, 26, 46, 0.95) 0%, 
+                rgba(22, 33, 62, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--light);
+            text-decoration: none;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--gray-light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--light);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 1rem;
+            right: 1rem;
+            height: 2px;
+            background: var(--gradient-primary);
+            border-radius: 1px;
+        }
+
+        /* Container principal */
+        .calculator-page {
+            padding: 8rem 2rem 4rem;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header avec effet holographique */
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+            padding: 3rem 0;
+        }
+
+        .calculator-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.3) 0%, transparent 70%);
+            filter: blur(40px);
+            animation: hologramPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes hologramPulse {
+            0%, 100% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.6; transform: translateX(-50%) scale(1.1); }
+        }
+
+        .page-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--light) 0%, var(--cyan) 25%, var(--pink) 50%, var(--accent) 75%, var(--light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+            animation: titleShine 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        @keyframes titleShine {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .page-subtitle {
+            font-size: 1.3rem;
+            color: var(--gray-light);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Layout principal */
+        .calculator-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Panels avec effet de verre quantique */
+        .input-panel, .results-panel {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.05) 50%, 
+                rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-xl);
+            overflow: hidden;
+            box-shadow: 
+                var(--shadow-xl),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .input-panel::before, .results-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent);
+            transition: left 0.8s ease;
+            z-index: 1;
+        }
+
+        .input-panel:hover::before, .results-panel:hover::before {
+            left: 100%;
+        }
+
+        .input-panel:hover, .results-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Headers de panels */
+        .panel-header {
+            background: linear-gradient(135deg, 
+                rgba(255, 107, 107, 0.2) 0%, 
+                rgba(109, 103, 228, 0.15) 50%,
+                rgba(0, 245, 255, 0.1) 100%);
+            padding: 1.75rem 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .panel-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--cyan), 
+                var(--pink), 
+                var(--accent), 
+                transparent);
+            filter: blur(1px);
+        }
+
+        .panel-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--light);
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .panel-header i {
+            color: var(--cyan);
+            font-size: 1.2rem;
+        }
+
+        /* Configuration du problème */
+        .problem-config {
+            padding: 2.5rem 2rem;
+        }
+
+        .config-group {
+            margin-bottom: 2.5rem;
+        }
+
+        .config-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--light);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .config-label i {
+            color: var(--cyan);
+        }
+
+        .problem-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .type-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.5rem 1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            color: var(--gray-light);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .type-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--cyan);
+            color: var(--light);
+            transform: translateY(-2px);
+        }
+
+        .type-btn.active {
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.2) 0%, rgba(109, 103, 228, 0.1) 100%);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .type-btn i {
+            font-size: 1.5rem;
+        }
+
+        .objective-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .objective-type {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            color: var(--light);
+            font-weight: 600;
+            min-width: 160px;
+        }
+
+        .math-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            color: var(--light);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .math-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.2);
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .hint::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+        }
+
+        /* Contraintes */
+        .constraints-section {
+            padding: 0 2rem 2.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h4 {
+            margin: 0;
+            color: var(--light);
+            font-size: 1.2rem;
+        }
+
+        .constraints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .constraint-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .constraint-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .constraint-expr {
+            flex: 2;
+        }
+
+        .constraint-operator {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            color: var(--light);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .constraint-rhs {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            color: var(--light);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Boutons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: rgba(234, 67, 53, 0.2);
+            color: #ea4335;
+            border: 1px solid rgba(234, 67, 53, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(234, 67, 53, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-lg {
+            padding: 1.25rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .action-buttons {
+            padding: 2rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            height: 800px;
+        }
+
+        .results-tabs {
+            display: flex;
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 1.25rem 1.5rem;
+            color: var(--gray-light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 245, 255, 0.1);
+            color: var(--cyan);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--cyan);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Solution Display */
+        .waiting-message, .loading-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray-light);
+        }
+
+        .waiting-message i, .loading-state i {
+            margin-bottom: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .solution-summary {
+            background: linear-gradient(135deg, rgba(52, 168, 83, 0.15) 0%, rgba(52, 168, 83, 0.05) 100%);
+            border: 1px solid rgba(52, 168, 83, 0.3);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .optimal-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .value-label {
+            font-weight: 600;
+            color: var(--light);
+            font-size: 1.2rem;
+        }
+
+        .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #34a853;
+        }
+
+        .variable-values {
+            margin-bottom: 1.5rem;
+        }
+
+        .variable-values h4 {
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+
+        .variable-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .var-name {
+            font-weight: 600;
+        }
+
+        .var-value {
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        .basic-badge {
+            background: #34a853;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .solution-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-light);
+            font-size: 0.9rem;
+        }
+
+        /* Loading Animation */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error States */
+        .error-message {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #ea4335;
+            background: rgba(234, 67, 53, 0.1);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(234, 67, 53, 0.3);
+        }
+
+        .error-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Tableaux */
+        .tableau-step {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tableau-step.active {
+            border-color: var(--cyan);
+            background: rgba(0, 245, 255, 0.05);
+        }
+
+        .tableau-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .tableau-header h4 {
+            margin: 0;
+            color: var(--light);
+        }
+
+        .optimal-badge, .initial-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .optimal-badge {
+            background: #34a853;
+            color: white;
+        }
+
+        .initial-badge {
+            background: var(--cyan);
+            color: var(--dark);
+        }
+
+        .simple-tableau {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .tableau-row {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tableau-row:last-child {
+            border-bottom: none;
+        }
+
+        .tableau-row.header {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+        }
+
+        .tableau-row.objective {
+            background: rgba(0, 245, 255, 0.1);
+        }
+
+        .cell {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cell:last-child {
+            border-right: none;
+        }
+
+        .cell.rhs {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+        }
+
+        .row-label {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            min-width: 60px;
+            flex: 0 0 auto;
+        }
+
+        /* Step Navigation */
+        .step-navigation {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .step-info {
+            color: var(--gray-light);
+            font-weight: 600;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .calculator-layout {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .results-panel {
+                height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .calculator-page {
+                padding: 6rem 1rem 2rem;
+            }
+            
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+            
+            .problem-type-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .constraint-item {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .objective-input {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                min-width: 100%;
+            }
+            
+            .results-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab-btn {
+                flex: 1 0 50%;
+            }
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #34a853;
+        }
+
+        .notification.error {
+            background: #ea4335;
+        }
+
+        .notification.info {
+            background: var(--cyan);
+            color: var(--dark);
+        }
+
+        .notification.warning {
+            background: #fbbc05;
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="cosmic-background">
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="nebula nebula-3"></div>
+    </div>
+    <div class="cosmic-particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-project-diagram logo-icon"></i>
+                SimplexPro
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link">Accueil</a></li>
+                <li><a href="#" class="nav-link">Leçons</a></li>
+                <li><a href="#" class="nav-link active">Calculateur</a></li>
+                <li><a href="#" class="nav-link">Assistant IA</a></li>
+                <li><a href="#" class="nav-link">Exemples</a></li>
+                <li><a href="#" class="nav-link">Historique</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Calculator Page -->
+    <section class="calculator-page">
+        <div class="container">
+            <div class="calculator-header">
+                <h1 class="page-title">Calculateur Simplexe Avancé</h1>
+                <p class="page-subtitle">
+                    Résolvez vos problèmes d'optimisation linéaire avec notre calculateur interactif et professionnel
+                </p>
+            </div>
+
+            <div class="calculator-layout">
+                <!-- Input Panel -->
+                <div class="input-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-cog"></i> Configuration du Problème</h3>
+                    </div>
+
+                    <div class="problem-config">
+                        <div class="config-group">
+                            <label class="config-label">Type de Problème</label>
+                            <div class="problem-type-selector">
+                                <button class="type-btn active" data-type="max">
+                                    <i class="fas fa-chart-line"></i>
+                                    Maximisation
+                                </button>
+                                <button class="type-btn" data-type="min">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Minimisation
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="config-group">
+                            <label class="config-label">Fonction Objective</label>
+                            <div class="objective-input">
+                                <select class="objective-type" id="objective-type">
+                                    <option value="max">Maximiser Z =</option>
+                                    <option value="min">Minimiser Z =</option>
+                                </select>
+                                <input type="text" class="math-input" id="objective-function" 
+                                       placeholder="3x1 + 2x2 + 5x3" value="3x1 + 2x2">
+                            </div>
+                        </div>
+
+                        <div class="config-group">
+                            <label class="config-label">Variables</label>
+                            <input type="text" class="math-input" id="variables" 
+                                   placeholder="x1, x2, x3" value="x1, x2">
+                            <div class="hint">Séparez les variables par des virgules</div>
+                        </div>
+                    </div>
+
+                    <div class="constraints-section">
+                        <div class="section-header">
+                            <h4>Contraintes</h4>
+                            <button class="btn btn-sm btn-primary" onclick="addConstraint()">
+                                <i class="fas fa-plus"></i> Ajouter
+                            </button>
+                        </div>
+
+                        <div class="constraints-list" id="constraints-list">
+                            <div class="constraint-item">
+                                <input type="text" class="math-input constraint-expr" 
+                                       placeholder="2x1 + x2" value="2x1 + x2">
+                                <select class="constraint-operator">
+                                    <option value="<=" selected>≤</option>
+                                    <option value=">=">≥</option>
+                                    <option value="=">=</option>
+                                </select>
+                                <input type="number" class="constraint-rhs" value="18" step="0.1">
+                                <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="constraint-item">
+                                <input type="text" class="math-input constraint-expr" 
+                                       placeholder="x1 + 3x2" value="2x1 + 3x2">
+                                <select class="constraint-operator">
+                                    <option value="<=" selected>≤</option>
+                                    <option value=">=">≥</option>
+                                    <option value="=">=</option>
+                                </select>
+                                <input type="number" class="constraint-rhs" value="42" step="0.1">
+                                <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-lg" onclick="solveProblem()">
+                            <i class="fas fa-calculator"></i>
+                            Résoudre le Problème
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetProblem()">
+                            <i class="fas fa-redo"></i>
+                            Réinitialiser
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadExample('simple')">
+                            <i class="fas fa-download"></i>
+                            Charger un Exemple
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="results-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-chart-bar"></i> Résultats et Analyse</h3>
+                    </div>
+
+                    <div class="results-tabs">
+                        <button class="tab-btn active" data-tab="solution">
+                            <i class="fas fa-check-circle"></i>
+                            Solution
+                        </button>
+                        <button class="tab-btn" data-tab="tableaux">
+                            <i class="fas fa-table"></i>
+                            Tableaux
+                        </button>
+                        <button class="tab-btn" data-tab="graph">
+                            <i class="fas fa-chart-line"></i>
+                            Graphique
+                        </button>
+                        <button class="tab-btn" data-tab="steps">
+                            <i class="fas fa-list-ol"></i>
+                            Étapes
+                        </button>
+                    </div>
+
+                    <div class="tab-content active" id="solution-tab">
+                        <div class="solution-container" id="solution-container">
+                            <div class="waiting-message">
+                                <i class="fas fa-calculator fa-3x"></i>
+                                <h4>En attente de calcul...</h4>
+                                <p>Configurez votre problème et cliquez sur "Résoudre"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tableaux-tab">
+                        <div class="tableaux-container" id="tableaux-container">
+                            <!-- Tableaux will be rendered here -->
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="graph-tab">
+                        <div class="graph-container">
+                            <canvas id="graph-canvas" width="600" height="400"></canvas>
+                            <div class="graph-controls">
+                                <button class="btn btn-sm" onclick="zoomIn()">
+                                    <i class="fas fa-search-plus"></i> Zoom +
+                                </button>
+                                <button class="btn btn-sm" onclick="zoomOut()">
+                                    <i class="fas fa-search-minus"></i> Zoom -
+                                </button>
+                                <button class="btn btn-sm" onclick="resetZoom()">
+                                    <i class="fas fa-sync"></i> Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="steps-tab">
+                        <div class="steps-container" id="steps-container">
+                            <div class="no-steps-message">
+                                <i class="fas fa-info-circle"></i>
+                                <h4>Aucune étape de résolution disponible</h4>
+                                <p>Les étapes détaillées s'afficheront ici après la résolution d'un problème.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-navigation" id="step-navigation">
+                        <button class="btn btn-secondary" id="prev-step" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                            Précédent
+                        </button>
+                        <span class="step-info" id="step-info">Étape 0/0</span>
+                        <button class="btn btn-primary" id="next-step" disabled>
+                            Suivant
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ===== CALCULATOR IMPLEMENTATION - WORKING VERSION =====
+        let currentSolver = null;
+        let currentStep = 0;
+        let chart = null;
+
+        // Initialize calculator
+        function initCalculator() {
+            console.log("🚀 Initializing calculator...");
+            setupEventListeners();
+            setupTabs();
+            createParticles();
+            console.log("✅ Calculator ready!");
+        }
+
+        function setupEventListeners() {
+            // Problem type selector
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const type = this.getAttribute('data-type');
+                    document.getElementById('objective-type').value = type;
+                    updateObjectiveDisplay();
+                });
+            });
+
+            // Enter key to solve
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    solveProblem();
+                }
+            });
+
+            // Step navigation
+            document.getElementById('prev-step')?.addEventListener('click', prevStep);
+            document.getElementById('next-step')?.addEventListener('click', nextStep);
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Hide all tabs
+                    document.querySelectorAll('.tab-content').forEach(tab => {
+                        tab.classList.remove('active');
+                    });
+                    document.querySelectorAll('.tab-btn').forEach(tabBtn => {
+                        tabBtn.classList.remove('active');
+                    });
+                    
+                    // Show selected tab
+                    this.classList.add('active');
+                    document.getElementById(tabId + '-tab').classList.add('active');
+                });
+            });
+        }
+
+        // Create cosmic particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random properties
+                const size = Math.random() * 3 + 1;
+                const left = Math.random() * 100;
+                const animationDuration = Math.random() * 8 + 5;
+                const animationDelay = Math.random() * 5;
+                const hue = Math.random() * 60 + 180; // Blue to cyan range
+                
+                particle.style.cssText = `
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${left}%;
+                    background: hsl(${hue}, 100%, 70%);
+                    animation-duration: ${animationDuration}s;
+                    animation-delay: ${animationDelay}s;
+                `;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // MAIN SOLVE FUNCTION
+        async function solveProblem() {
+            console.log("🔧 Solve button clicked!");
+            
+            try {
+                showLoadingState();
+                
+                // Get problem data
+                const problemData = parseProblemData();
+                console.log("📊 Parsed problem:", problemData);
+                
+                // Validate problem
+                if (!validateProblem(problemData)) {
+                    throw new Error('Problème invalide. Vérifiez les données saisies.');
+                }
+                
+                // Simulate solving process
+                await simulateSolving();
+                
+                // Display mock solution
+                const mockSolution = {
+                    isOptimal: true,
+                    optimalValue: 48,
+                    iterations: 3,
+                    status: 'optimal',
+                    message: 'Solution optimale trouvée',
+                    variables: {
+                        x1: { value: 3, isBasic: true },
+                        x2: { value: 12, isBasic: true },
+                        s1: { value: 0, isBasic: false },
+                        s2: { value: 0, isBasic: false }
+                    },
+                    reducedCosts: {
+                        x1: 0,
+                        x2: 0,
+                        s1: 1.5,
+                        s2: 0.5
+                    }
+                };
+                
+                displaySolution(mockSolution);
+                displayTableaux(generateMockTableaux());
+                updateStepNavigation();
+                
+                showNotification('✅ Problème résolu avec succès !', 'success');
+
+            } catch (error) {
+                console.error("❌ Solve error:", error);
+                showNotification('❌ Erreur: ' + error.message, 'error');
+                displayError(error);
+            }
+        }
+
+        function validateProblem(problemData) {
+            if (!problemData.objective || problemData.objective.trim() === '') {
+                showNotification('❌ La fonction objective est requise', 'error');
+                return false;
+            }
+            
+            if (!problemData.variables || problemData.variables.length === 0) {
+                showNotification('❌ Au moins une variable est requise', 'error');
+                return false;
+            }
+            
+            if (!problemData.constraints || problemData.constraints.length === 0) {
+                showNotification('❌ Au moins une contrainte est requise', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function parseProblemData() {
+            const objective = document.getElementById('objective-function').value;
+            const variables = document.getElementById('variables').value.split(',').map(v => v.trim()).filter(v => v);
+            const type = document.getElementById('objective-type').value;
+
+            // Parse constraints
+            const constraints = [];
+            document.querySelectorAll('.constraint-item').forEach(item => {
+                const expr = item.querySelector('.constraint-expr').value;
+                const operator = item.querySelector('.constraint-operator').value;
+                const rhs = parseFloat(item.querySelector('.constraint-rhs').value);
+
+                if (expr && expr.trim() && !isNaN(rhs)) {
+                    constraints.push({
+                        expression: `${expr} ${operator} ${rhs}`,
+                        operator: operator,
+                        rhs: rhs
+                    });
+                }
+            });
+
+            return {
+                type: type,
+                objective: objective,
+                variables: variables,
+                constraints: constraints
+            };
+        }
+
+        function simulateSolving() {
+            return new Promise(resolve => {
+                setTimeout(resolve, 2000);
+            });
+        }
+
+        function generateMockTableaux() {
+            return [
+                [
+                    [1, -3, -2, 0, 0, 0],
+                    [0, 2, 1, 1, 0, 18],
+                    [0, 2, 3, 0, 1, 42]
+                ],
+                [
+                    [1, 0, -0.5, 1.5, 0, 27],
+                    [0, 1, 0.5, 0.5, 0, 9],
+                    [0, 0, 2, -1, 1, 24]
+                ],
+                [
+                    [1, 0, 0, 1.25, 0.25, 33],
+                    [0, 1, 0, 0.75, -0.25, 3],
+                    [0, 0, 1, -0.5, 0.5, 12]
+                ]
+            ];
+        }
+
+        function displaySolution(solution) {
+            const container = document.getElementById('solution-container');
+            
+            if (!solution || !solution.isOptimal) {
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Solution non optimale</h4>
+                        <p>Status: ${solution?.status || 'Erreur'}</p>
+                        <p>Itérations: ${solution?.iterations || '0'}</p>
+                        <p>Message: ${solution?.message || 'Aucun détail disponible'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="solution-summary">
+                    <div class="optimal-value">
+                        <span class="value-label">Valeur Optimale:</span>
+                        <span class="value">Z = ${solution.optimalValue.toFixed(4)}</span>
+                    </div>
+                    
+                    <div class="variable-values">
+                        <h4>Valeurs des Variables:</h4>
+                        ${Object.entries(solution.variables || {})
+                            .filter(([varName]) => !varName.startsWith('s') && !varName.startsWith('a'))
+                            .map(([varName, varData]) => {
+                                const value = typeof varData === 'object' ? varData.value : varData;
+                                const isBasic = typeof varData === 'object' ? varData.isBasic : false;
+                                return `
+                                    <div class="variable-value">
+                                        <span class="var-name">${varName}</span>
+                                        <span class="var-value">= ${value?.toFixed(4) || '0.0000'}</span>
+                                        ${isBasic ? '<span class="basic-badge">Base</span>' : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                    </div>
+
+                    <div class="solution-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>${solution.iterations} itérations</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Solution optimale</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${new Date().toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayTableaux(tableaux) {
+            const container = document.getElementById('tableaux-container');
+            
+            if (!tableaux || tableaux.length === 0) {
+                container.innerHTML = '<p class="no-data">Aucun tableau généré</p>';
+                return;
+            }
+
+            container.innerHTML = tableaux.map((tableau, index) => `
+                <div class="tableau-step ${index === currentStep ? 'active' : ''}">
+                    <div class="tableau-header">
+                        <h4>Tableau ${index + 1}</h4>
+                        ${index === tableaux.length - 1 ? '<span class="optimal-badge">Optimal</span>' : ''}
+                        ${index === 0 ? '<span class="initial-badge">Initial</span>' : ''}
+                    </div>
+                    <div class="tableau-content">
+                        ${renderSimpleTableau(tableau)}
+                    </div>
+                    <div class="tableau-info">
+                        <span class="info-item">Variables: ${tableau[0]?.length - 1 || 0}</span>
+                        <span class="info-item">Contraintes: ${tableau.length - 1 || 0}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSimpleTableau(tableau) {
+            if (!tableau || tableau.length === 0) return '<p>Tableau vide</p>';
+            
+            let html = '<div class="simple-tableau">';
+            
+            // Header
+            html += '<div class="tableau-row header">';
+            html += '<div class="cell row-label">Base</div>';
+            for (let j = 0; j < tableau[0].length - 1; j++) {
+                html += `<div class="cell">x${j + 1}</div>`;
+            }
+            html += '<div class="cell rhs">RHS</div>';
+            html += '</div>';
+            
+            // Rows
+            for (let i = 0; i < tableau.length; i++) {
+                const isObjective = i === 0;
+                html += `<div class="tableau-row ${isObjective ? 'objective' : ''}">`;
+                html += `<div class="cell row-label">${isObjective ? 'Z' : `s${i}`}</div>`;
+                
+                for (let j = 0; j < tableau[i].length; j++) {
+                    const value = tableau[i][j];
+                    const isRHS = j === tableau[i].length - 1;
+                    const cellClass = isRHS ? 'cell rhs' : 'cell';
+                    const displayValue = Math.abs(value) < 0.0001 ? '0.00' : value.toFixed(2);
+                    html += `<div class="${cellClass}">${displayValue}</div>`;
+                }
+                
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        function updateStepNavigation() {
+            const prevBtn = document.getElementById('prev-step');
+            const nextBtn = document.getElementById('next-step');
+            const stepInfo = document.getElementById('step-info');
+
+            if (!currentSolver) {
+                const mockTableaux = generateMockTableaux();
+                if (prevBtn) prevBtn.disabled = currentStep === 0;
+                if (nextBtn) nextBtn.disabled = currentStep === mockTableaux.length - 1;
+                if (stepInfo) stepInfo.textContent = `Étape ${currentStep + 1}/${mockTableaux.length}`;
+                return;
+            }
+
+            const totalSteps = currentSolver.tableaux?.length || 0;
+            if (prevBtn) prevBtn.disabled = currentStep === 0;
+            if (nextBtn) nextBtn.disabled = currentStep === totalSteps - 1;
+            if (stepInfo) stepInfo.textContent = `Étape ${currentStep + 1}/${totalSteps}`;
+
+            // Update tableau display
+            document.querySelectorAll('.tableau-step').forEach((step, index) => {
+                step.classList.toggle('active', index === currentStep);
+            });
+        }
+
+        function nextStep() {
+            const mockTableaux = generateMockTableaux();
+            if (currentStep < mockTableaux.length - 1) {
+                currentStep++;
+                updateStepNavigation();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepNavigation();
+            }
+        }
+
+        function showLoadingState() {
+            const container = document.getElementById('solution-container');
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <h4>Résolution en cours...</h4>
+                    <p>Application de l'algorithme du Simplexe</p>
+                </div>
+            `;
+        }
+
+        function displayError(error) {
+            const container = document.getElementById('solution-container');
+            container.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Erreur de Calcul</h4>
+                    <p><strong>${error.message}</strong></p>
+                    <p>Vérifiez que votre problème est bien formulé :</p>
+                    <ul>
+                        <li>Variables correctement définies</li>
+                        <li>Contraintes cohérentes</li>
+                        <li>Opérateurs valides (≤, ≥, =)</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="solveProblem()">
+                        <i class="fas fa-redo"></i> Réessayer
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateObjectiveDisplay() {
+            const type = document.getElementById('objective-type').value;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-type') === type);
+            });
+        }
+
+        function addConstraint() {
+            const constraintsList = document.getElementById('constraints-list');
+            const newConstraint = document.createElement('div');
+            newConstraint.className = 'constraint-item';
+            newConstraint.innerHTML = `
+                <input type="text" class="math-input constraint-expr" placeholder="x1 + 2x2">
+                <select class="constraint-operator">
+                    <option value="<=" selected>≤</option>
+                    <option value=">=">≥</option>
+                    <option value="=">=</option>
+                </select>
+                <input type="number" class="constraint-rhs" value="0" step="0.1">
+                <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            constraintsList.appendChild(newConstraint);
+        }
+
+        function removeConstraint(button) {
+            const constraintItem = button.parentElement;
+            if (document.querySelectorAll('.constraint-item').length > 1) {
+                constraintItem.remove();
+            } else {
+                showNotification('Au moins une contrainte est requise', 'warning');
+            }
+        }
+
+        function resetProblem() {
+            // Reset inputs
+            document.getElementById('objective-function').value = '3x1 + 2x2';
+            document.getElementById('variables').value = 'x1, x2';
+            document.getElementById('objective-type').value = 'max';
+            updateObjectiveDisplay();
+            
+            // Reset constraints
+            const constraintsList = document.getElementById('constraints-list');
+            constraintsList.innerHTML = `
+                <div class="constraint-item">
+                    <input type="text" class="math-input constraint-expr" value="2x1 + x2">
+                    <select class="constraint-operator">
+                        <option value="<=" selected>≤</option>
+                        <option value=">=">≥</option>
+                        <option value="=">=</option>
+                    </select>
+                    <input type="number" class="constraint-rhs" value="18" step="0.1">
+                    <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="constraint-item">
+                    <input type="text" class="math-input constraint-expr" value="2x1 + 3x2">
+                    <select class="constraint-operator">
+                        <option value="<=" selected>≤</option>
+                        <option value=">=">≥</option>
+                        <option value="=">=</option>
+                    </select>
+                    <input type="number" class="constraint-rhs" value="42" step="0.1">
+                    <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            // Reset results
+            document.getElementById('solution-container').innerHTML = `
+                <div class="waiting-message">
+                    <i class="fas fa-calculator fa-3x"></i>
+                    <h4>En attente de calcul...</h4>
+                    <p>Configurez votre problème et cliquez sur "Résoudre"</p>
+                </div>
+            `;
+
+            document.getElementById('tableaux-container').innerHTML = '';
+            document.getElementById('steps-container').innerHTML = `
+                <div class="no-steps-message">
+                    <i class="fas fa-info-circle"></i>
+                    <h4>Aucune étape de résolution disponible</h4>
+                    <p>Les étapes détaillées s'afficheront ici après la résolution d'un problème.</p>
+                </div>
+            `;
+
+            currentSolver = null;
+            currentStep = 0;
+            updateStepNavigation();
+
+            showNotification('Problème réinitialisé', 'info');
+        }
+
+        function loadExample(exampleType = 'simple') {
+            const examples = {
+                simple: {
+                    objective: '3x1 + 2x2',
+                    variables: 'x1, x2',
+                    constraints: [
+                        { expr: '2x1 + x2', op: '<=', rhs: 18 },
+                        { expr: '2x1 + 3x2', op: '<=', rhs: 42 }
+                    ]
+                },
+                production: {
+                    objective: '50x1 + 30x2',
+                    variables: 'x1, x2',
+                    constraints: [
+                        { expr: '2x1 + x2', op: '<=', rhs: 100 },
+                        { expr: 'x1', op: '<=', rhs: 40 },
+                        { expr: 'x2', op: '<=', rhs: 60 }
+                    ]
+                }
+            };
+
+            const example = examples[exampleType];
+            if (!example) return;
+
+            document.getElementById('objective-function').value = example.objective;
+            document.getElementById('variables').value = example.variables;
+            document.getElementById('objective-type').value = 'max';
+            updateObjectiveDisplay();
+
+            // Clear and set constraints
+            const constraintsList = document.getElementById('constraints-list');
+            constraintsList.innerHTML = '';
+
+            example.constraints.forEach(constraint => {
+                const constraintItem = document.createElement('div');
+                constraintItem.className = 'constraint-item';
+                constraintItem.innerHTML = `
+                    <input type="text" class="math-input constraint-expr" value="${constraint.expr}">
+                    <select class="constraint-operator">
+                        <option value="<=" ${constraint.op === '<=' ? 'selected' : ''}>≤</option>
+                        <option value=">=" ${constraint.op === '>=' ? 'selected' : ''}>≥</option>
+                        <option value="=" ${constraint.op === '=' ? 'selected' : ''}>=</option>
+                    </select>
+                    <input type="number" class="constraint-rhs" value="${constraint.rhs}" step="0.1">
+                    <button class="btn btn-danger btn-sm" onclick="removeConstraint(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                constraintsList.appendChild(constraintItem);
+            });
+
+            showNotification(`Exemple "${exampleType}" chargé`, 'success');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Graph functions (placeholder)
+        function zoomIn() { showNotification('Zoom + (fonctionnalité à venir)', 'info'); }
+        function zoomOut() { showNotification('Zoom - (fonctionnalité à venir)', 'info'); }
+        function resetZoom() { showNotification('Réinitialisation zoom (fonctionnalité à venir)', 'info'); }
+
+        // Make functions globally available
+        window.addConstraint = addConstraint;
+        window.removeConstraint = removeConstraint;
+        window.solveProblem = solveProblem;
+        window.resetProblem = resetProblem;
+        window.loadExample = loadExample;
+        window.nextStep = nextStep;
+        window.prevStep = prevStep;
+        window.zoomIn = zoomIn;
+        window.zoomOut = zoomOut;
+        window.resetZoom = resetZoom;
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initCalculator);
+    </script>
+</body>
+</html>

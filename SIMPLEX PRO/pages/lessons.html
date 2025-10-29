@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours Complet d'Optimisation Linéaire - SimplexPro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #8ab4f8;
+            --secondary: #34a853;
+            --accent: #fbbc05;
+            --danger: #ea4335;
+            --warning: #f9ab00;
+            --info: #4285f4;
+            
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8f9fa;
+            --lighter: #ffffff;
+            --gray: #64748b;
+            --gray-light: #cbd5e1;
+            --gray-dark: #475569;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.2);
+            
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --border-radius-xl: 30px;
+            
+            --gradient-primary: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            --gradient-secondary: linear-gradient(135deg, #34a853 0%, #0d652d 100%);
+            --gradient-accent: linear-gradient(135deg, #fbbc05 0%, #e37400 100%);
+            
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .course-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .course-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, rgba(26, 115, 232, 0.1) 0%, transparent 50%);
+            border-radius: var(--border-radius-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(26, 115, 232, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(251, 188, 5, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .course-title {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .course-subtitle {
+            font-size: 1.5rem;
+            color: var(--gray-light);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .course-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray-light);
+            font-size: 0.9rem;
+        }
+
+        .course-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            padding: 1.2rem 2.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-tab.active {
+            background: var(--gradient-primary);
+            border-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-light);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .module-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-xl);
+            padding: 3rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .module-card:hover::before {
+            left: 100%;
+        }
+
+        .module-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+
+        .module-icon {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--light);
+            line-height: 1.3;
+        }
+
+        .module-description {
+            color: var(--gray-light);
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .module-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .feature:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .feature-icon {
+            color: var(--primary-light);
+            font-size: 1.2rem;
+            width: 30px;
+        }
+
+        .module-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .module-duration {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-light);
+            font-size: 1.1rem;
+        }
+
+        .module-level {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .level-beginner {
+            background: rgba(52, 168, 83, 0.2);
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
+        .level-intermediate {
+            background: rgba(251, 188, 5, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .level-advanced {
+            background: rgba(234, 67, 53, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .content-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-xl);
+            padding: 4rem;
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 1.3rem;
+            color: var(--gray-light);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .learning-objectives {
+            background: rgba(26, 115, 232, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .objectives-title {
+            color: var(--primary-light);
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .objectives-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .objective {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+        }
+
+        .objective-number {
+            background: var(--gradient-primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .key-concepts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .concept-card {
+            background: rgba(251, 188, 5, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: var(--border-radius-lg);
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .concept-card::before {
+            content: '💡';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            background: var(--accent);
+            color: var(--dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .concept-title {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .math-expression {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            margin: 2rem 0;
+            font-family: 'Cambria Math', serif;
+            font-size: 1.3rem;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .interactive-demo {
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid var(--secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .demo-title {
+            color: var(--secondary);
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            color: var(--gray-light);
+            font-weight: 600;
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .application-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            padding: 2.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .application-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-light);
+        }
+
+        .application-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-light);
+        }
+
+        .application-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+
+        .application-description {
+            color: var(--gray-light);
+            line-height: 1.5;
+        }
+
+        .quiz-section {
+            background: rgba(26, 115, 232, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .quiz-title {
+            color: var(--primary-light);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quiz-progress {
+            background: var(--glass-bg);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+
+        .quiz-question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 2.5rem;
+            color: var(--light);
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .option-indicator {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--light);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .btn-accent:hover {
+            background: #fdbf00;
+            transform: translateY(-2px);
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+
+        .simplex-table-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .simplex-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .simplex-table th, .simplex-table td {
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .simplex-table th {
+            background: rgba(26, 115, 232, 0.2);
+            font-weight: 600;
+        }
+
+        .simplex-table .pivot-cell {
+            background: rgba(251, 188, 5, 0.3);
+            font-weight: bold;
+        }
+
+        .simplex-table .basic-variable {
+            background: rgba(52, 168, 83, 0.2);
+        }
+
+        .progress-tracker {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-xl);
+            padding: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .progress-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .progress-percentage {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .progress-module {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+        }
+
+        .progress-module.completed {
+            background: rgba(52, 168, 83, 0.2);
+            border: 1px solid var(--secondary);
+        }
+
+        .progress-module.in-progress {
+            background: rgba(251, 188, 5, 0.2);
+            border: 1px solid var(--accent);
+        }
+
+        .progress-module-icon {
+            font-size: 1.5rem;
+        }
+
+        .progress-module.completed .progress-module-icon {
+            color: var(--secondary);
+        }
+
+        .progress-module.in-progress .progress-module-icon {
+            color: var(--accent);
+        }
+
+        .progress-module.pending .progress-module-icon {
+            color: var(--gray);
+        }
+
+        .simplex-steps {
+            background: rgba(26, 115, 232, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .step {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-number {
+            background: var(--gradient-primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--light);
+        }
+
+        .step-content {
+            padding-left: 3rem;
+        }
+
+        .graph-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            height: 400px;
+            position: relative;
+        }
+
+        .practice-problems {
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid var(--secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .problem {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .problem:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .problem-statement {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .problem-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .problem-input input {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            color: var(--light);
+            font-size: 1.1rem;
+            min-width: 200px;
+        }
+
+        .problem-feedback {
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .problem-feedback.correct {
+            background: rgba(52, 168, 83, 0.2);
+            border: 1px solid var(--secondary);
+            display: block;
+        }
+
+        .problem-feedback.incorrect {
+            background: rgba(234, 67, 53, 0.2);
+            border: 1px solid var(--danger);
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .course-title {
+                font-size: 2.5rem;
+            }
+            
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .course-nav {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                justify-content: center;
+            }
+            
+            .content-section {
+                padding: 2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="course-container">
+        <header class="course-header">
+            <h1 class="course-title">Maîtrisez l'Optimisation Linéaire</h1>
+            <p class="course-subtitle">
+                Devenez expert en programmation linéaire avec notre cours complet incluant théorie, pratique et études de cas réels
+            </p>
+            <div class="course-stats">
+                <div class="stat">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Heures de cours</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-label">Exercices pratiques</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Modules complets</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Satisfaction</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="progress-tracker">
+            <div class="progress-header">
+                <h2 class="progress-title">Votre Progression</h2>
+                <div class="progress-percentage">25%</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 25%"></div>
+            </div>
+            <div class="progress-modules">
+                <div class="progress-module completed">
+                    <i class="fas fa-check-circle progress-module-icon"></i>
+                    <div>
+                        <div>Fondamentaux Mathématiques</div>
+                        <div style="font-size: 0.9rem; color: var(--gray-light);">Terminé</div>
+                    </div>
+                </div>
+                <div class="progress-module completed">
+                    <i class="fas fa-check-circle progress-module-icon"></i>
+                    <div>
+                        <div>Formulation de Problèmes</div>
+                        <div style="font-size: 0.9rem; color: var(--gray-light);">Terminé</div>
+                    </div>
+                </div>
+                <div class="progress-module in-progress">
+                    <i class="fas fa-play-circle progress-module-icon"></i>
+                    <div>
+                        <div>Algorithme du Simplexe</div>
+                        <div style="font-size: 0.9rem; color: var(--gray-light);">En cours</div>
+                    </div>
+                </div>
+                <div class="progress-module pending">
+                    <i class="fas fa-clock progress-module-icon"></i>
+                    <div>
+                        <div>Thèmes Avancés</div>
+                        <div style="font-size: 0.9rem; color: var(--gray-light);">À venir</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="course-nav">
+            <div class="nav-tab active">
+                <i class="fas fa-home"></i>
+                Vue d'ensemble
+            </div>
+            <div class="nav-tab">
+                <i class="fas fa-play-circle"></i>
+                Commencer
+            </div>
+            <div class="nav-tab">
+                <i class="fas fa-download"></i>
+                Ressources
+            </div>
+            <div class="nav-tab">
+                <i class="fas fa-question-circle"></i>
+                Support
+            </div>
+        </nav>
+
+        <div class="modules-grid">
+            <div class="module-card">
+                <i class="fas fa-graduation-cap module-icon"></i>
+                <h2 class="module-title">Fondamentaux Mathématiques</h2>
+                <p class="module-description">
+                    Acquérez les bases mathématiques essentielles pour comprendre et formuler des problèmes d'optimisation linéaire.
+                </p>
+                
+                <div class="module-features">
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Algèbre linéaire appliquée</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Géométrie des polyèdres</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Convexité et optimisation</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Exercices interactifs</span>
+                    </div>
+                </div>
+
+                <div class="module-meta">
+                    <div class="module-duration">
+                        <i class="fas fa-clock"></i>
+                        3 heures
+                    </div>
+                    <div class="module-level level-beginner">
+                        Débutant
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    <i class="fas fa-play"></i>
+                    Commencer le module
+                </button>
+            </div>
+
+            <div class="module-card">
+                <i class="fas fa-edit module-icon"></i>
+                <h2 class="module-title">Formulation de Problèmes</h2>
+                <p class="module-description">
+                    Apprenez à traduire des situations réelles en modèles mathématiques optimisables avec des contraintes précises.
+                </p>
+                
+                <div class="module-features">
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Identification des variables</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Définition des contraintes</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Fonctions objectifs</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Études de cas réels</span>
+                    </div>
+                </div>
+
+                <div class="module-meta">
+                    <div class="module-duration">
+                        <i class="fas fa-clock"></i>
+                        4 heures
+                    </div>
+                    <div class="module-level level-beginner">
+                        Débutant
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    <i class="fas fa-play"></i>
+                    Commencer le module
+                </button>
+            </div>
+            <div class="module-card">
+                <i class="fas fa-sitemap module-icon"></i>
+                <h2 class="module-title">Algorithme du Simplexe</h2>
+                <p class="module-description">
+                    Maîtrisez l'algorithme fondamental de résolution pas à pas avec visualisations interactives et exemples détaillés.
+                </p>
+                
+                <div class="module-features">
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Forme standard et canonique</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Variables d'écart et artificielles</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Opérations de pivot</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Critères d'optimalité</span>
+                    </div>
+                </div>
+
+                <div class="module-meta">
+                    <div class="module-duration">
+                        <i class="fas fa-clock"></i>
+                        5 heures
+                    </div>
+                    <div class="module-level level-intermediate">
+                        Intermédiaire
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    <i class="fas fa-play"></i>
+                    Commencer le module
+                </button>
+            </div>
+
+            <div class="module-card">
+                <i class="fas fa-rocket module-icon"></i>
+                <h2 class="module-title">Thèmes Avancés</h2>
+                <p class="module-description">
+                    Explorez les cas complexes : dualité, analyse de sensibilité, problèmes de transport et d'affectation.
+                </p>
+                
+                <div class="module-features">
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Théorie de la dualité</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Analyse de sensibilité</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Problèmes de transport</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>Méthodes avancées</span>
+                    </div>
+                </div>
+
+                <div class="module-meta">
+                    <div class="module-duration">
+                        <i class="fas fa-clock"></i>
+                        6 heures
+                    </div>
+                    <div class="module-level level-advanced">
+                        Avancé
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    <i class="fas fa-play"></i>
+                    Commencer le module
+                </button>
+            </div>
+        </div>
+        <section class="content-section">
+            <div class="section-header">
+                <h2 class="section-title">Module Détaillé : Algorithme du Simplexe</h2>
+                <p class="section-subtitle">
+                    Plongez au cœur de la méthode la plus célèbre de résolution des problèmes d'optimisation linéaire
+                </p>
+            </div>
+            <div class="learning-objectives">
+                <h3 class="objectives-title">
+                    <i class="fas fa-bullseye"></i>
+                    Objectifs d'Apprentissage
+                </h3>
+                <div class="objectives-list">
+                    <div class="objective">
+                        <div class="objective-number">1</div>
+                        <div>
+                            <strong>Comprendre la forme standard</strong>
+                            <p>Transformer tout problème linéaire en forme standard</p>
+                        </div>
+                    </div>
+                    <div class="objective">
+                        <div class="objective-number">2</div>
+                        <div>
+                            <strong>Maîtriser les opérations de pivot</strong>
+                            <p>Effectuer correctement les pivots dans le tableau simplex</p>
+                        </div>
+                    </div>
+                    <div class="objective">
+                        <div class="objective-number">3</div>
+                        <div>
+                            <strong>Identifier l'optimalité</strong>
+                            <p>Reconnaître quand une solution est optimale</p>
+                        </div>
+                    </div>
+                    <div class="objective">
+                        <div class="objective-number">4</div>
+                        <div>
+                            <strong>Gérer les cas dégénérés</strong>
+                            <p>Résoudre les problèmes de dégénérescence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="simplex-steps">
+                <h3 style="font-size: 2rem; margin-bottom: 2rem; color: var(--light);">Étapes de l'Algorithme du Simplexe</h3>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <h4 class="step-title">Mise sous forme standard</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Transformer le problème en forme standard avec des contraintes d'égalité et des variables non-négatives.</p>
+                        <div class="math-expression">
+                            Maximiser Z = 3x₁ + 2x₂<br>
+                            Sous contraintes: x₁ + x₂ ≤ 4, 2x₁ + x₂ ≤ 5, x₁, x₂ ≥ 0
+                        </div>
+                        <p>Devient:</p>
+                        <div class="math-expression">
+                            Maximiser Z = 3x₁ + 2x₂ + 0s₁ + 0s₂<br>
+                            Sous contraintes: x₁ + x₂ + s₁ = 4, 2x₁ + x₂ + s₂ = 5, x₁, x₂, s₁, s₂ ≥ 0
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <h4 class="step-title">Construction du tableau initial</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Créer le tableau simplex initial avec les variables de base, les coefficients et la solution.</p>
+                        <div class="simplex-table-container">
+                            <table class="simplex-table">
+                                <thead>
+                                    <tr>
+                                        <th>Base</th>
+                                        <th>x₁</th>
+                                        <th>x₂</th>
+                                        <th>s₁</th>
+                                        <th>s₂</th>
+                                        <th>Solution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="basic-variable">s₁</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>4</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="basic-variable">s₂</td>
+                                        <td>2</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>5</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Z</td>
+                                        <td>-3</td>
+                                        <td>-2</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <h4 class="step-title">Choix de la variable entrante</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Sélectionner la variable avec le coefficient le plus négatif dans la ligne Z (pour une maximisation).</p>
+                        <div class="math-expression">
+                            Min(-3, -2) = -3 → Variable entrante: x₁
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">4</div>
+                        <h4 class="step-title">Choix de la variable sortante</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Calculer les ratios Solution/Coefficient pour déterminer la variable sortante.</p>
+                        <div class="math-expression">
+                            s₁: 4/1 = 4, s₂: 5/2 = 2.5 → Min(4, 2.5) = 2.5 → Variable sortante: s₂
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">5</div>
+                        <h4 class="step-title">Opération de pivot</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Effectuer l'opération de pivot sur l'élément à l'intersection de la ligne et colonne pivot.</p>
+                        <div class="simplex-table-container">
+                            <table class="simplex-table">
+                                <thead>
+                                    <tr>
+                                        <th>Base</th>
+                                        <th>x₁</th>
+                                        <th>x₂</th>
+                                        <th>s₁</th>
+                                        <th>s₂</th>
+                                        <th>Solution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="basic-variable">s₁</td>
+                                        <td>0</td>
+                                        <td>0.5</td>
+                                        <td>1</td>
+                                        <td>-0.5</td>
+                                        <td>1.5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="basic-variable">x₁</td>
+                                        <td>1</td>
+                                        <td>0.5</td>
+                                        <td>0</td>
+                                        <td>0.5</td>
+                                        <td>2.5</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Z</td>
+                                        <td>0</td>
+                                        <td>-0.5</td>
+                                        <td>0</td>
+                                        <td>1.5</td>
+                                        <td>7.5</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <div class="step-number">6</div>
+                        <h4 class="step-title">Test d'optimalité</h4>
+                    </div>
+                    <div class="step-content">
+                        <p>Vérifier si tous les coefficients de la ligne Z sont non-négatifs (pour une maximisation).</p>
+                        <div class="math-expression">
+                            Coefficients Z: (0, -0.5, 0, 1.5) → -0.5 < 0 → Solution non optimale
+                        </div>
+                        <p>Continuer avec une nouvelle itération jusqu'à ce que tous les coefficients soient non-négatifs.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h3 class="demo-title">
+                    <i class="fas fa-play-circle"></i>
+                    Démonstration Interactive
+                </h3>
+                <p style="color: var(--gray-light); margin-bottom: 2rem;">
+                    Modifiez les paramètres et observez comment évolue la solution optimale :
+                </p>
+                
+                <div class="demo-controls">
+                    <div class="control-group">
+                        <label class="control-label">Coefficient x₁</label>
+                        <input type="range" min="1" max="10" value="3" class="slider" id="coefX1">
+                        <span id="coefX1Value">3</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Coefficient x₂</label>
+                        <input type="range" min="1" max="10" value="2" class="slider" id="coefX2">
+                        <span id="coefX2Value">2</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Contrainte 1</label>
+                        <input type="range" min="10" max="30" value="18" class="slider" id="constraint1">
+                        <span id="constraint1Value">18</span>
+                    </div>
+                </div>
+
+                <div class="math-expression" id="problem-statement">
+                    Maximiser Z = 3x₁ + 2x₂
+                </div>
+                
+                <div class="graph-container" id="simplex-graph">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="practice-problems">
+                <h3 class="demo-title">
+                    <i class="fas fa-pencil-alt"></i>
+                    Exercices Pratiques
+                </h3>
+                
+                <div class="problem">
+                    <div class="problem-statement">
+                        <p>Résolvez le problème d'optimisation suivant en utilisant l'algorithme du simplexe :</p>
+                        <div class="math-expression">
+                            Maximiser Z = 4x₁ + 3x₂<br>
+                            Sous contraintes: 2x₁ + x₂ ≤ 10, x₁ + 2x₂ ≤ 8, x₁, x₂ ≥ 0
+                        </div>
+                        <p>Quelle est la valeur optimale de Z ?</p>
+                    </div>
+                    
+                    <div class="problem-input">
+                        <input type="number" id="answer1" placeholder="Entrez votre réponse">
+                        <button class="btn btn-primary" onclick="checkAnswer(1)">Vérifier</button>
+                    </div>
+                    
+                    <div class="problem-feedback" id="feedback1"></div>
+                </div>
+                
+                <div class="problem">
+                    <div class="problem-statement">
+                        <p>Pour le problème suivant, quelle variable entre en base lors de la première itération ?</p>
+                        <div class="math-expression">
+                            Maximiser Z = 5x₁ + 4x₂<br>
+                            Sous contraintes: 3x₁ + 2x₂ ≤ 12, 2x₁ + 3x₂ ≤ 15, x₁, x₂ ≥ 0
+                        </div>
+                    </div>
+                    
+                    <div class="problem-input">
+                        <select id="answer2">
+                            <option value="">Sélectionnez une réponse</option>
+                            <option value="x1">x₁</option>
+                            <option value="x2">x₂</option>
+                            <option value="s1">s₁</option>
+                            <option value="s2">s₂</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="checkAnswer(2)">Vérifier</button>
+                    </div>
+                    
+                    <div class="problem-feedback" id="feedback2"></div>
+                </div>
+            </div>
+            <h3 style="font-size: 2rem; margin: 4rem 0 2rem; color: var(--light);">Applications Réelles</h3>
+            <div class="applications-grid">
+                <div class="application-card">
+                    <i class="fas fa-industry application-icon"></i>
+                    <h4 class="application-title">Optimisation de Production</h4>
+                    <p class="application-description">
+                        Maximiser la production avec des ressources limitées en matières premières et main d'œuvre.
+                    </p>
+                </div>
+                <div class="application-card">
+                    <i class="fas fa-truck application-icon"></i>
+                    <h4 class="application-title">Problèmes de Transport</h4>
+                    <p class="application-description">
+                        Minimiser les coûts de transport entre plusieurs usines et centres de distribution.
+                    </p>
+                </div>
+                <div class="application-card">
+                    <i class="fas fa-seedling application-icon"></i>
+                    <h4 class="application-title">Optimisation Agricole</h4>
+                    <p class="application-description">
+                        Planifier les cultures pour maximiser le revenu sous contraintes de terrain et ressources.
+                    </p>
+                </div>
+                <div class="application-card">
+                    <i class="fas fa-chart-pie application-icon"></i>
+                    <h4 class="application-title">Gestion de Portefeuille</h4>
+                    <p class="application-description">
+                        Optimiser les investissements pour maximiser le rendement avec un risque contrôlé.
+                    </p>
+                </div>
+            </div>
+
+            <div class="quiz-section">
+                <div class="quiz-header">
+                    <h3 class="quiz-title">
+                        <i class="fas fa-brain"></i>
+                        Test de Connaissances
+                    </h3>
+                    <div class="quiz-progress">Question 1/5</div>
+                </div>
+
+                <div class="quiz-question">
+                    Quel est le critère d'arrêt de l'algorithme du simplexe pour un problème de maximisation ?
+                </div>
+
+                <div class="quiz-options">
+                    <div class="quiz-option">
+                        <div class="option-indicator">A</div>
+                        <div class="option-text">
+                            <strong>Tous les coefficients de la ligne Z sont positifs ou nuls</strong>
+                        </div>
+                    </div>
+                    <div class="quiz-option">
+                        <div class="option-indicator">B</div>
+                        <div class="option-text">
+                            <strong>Tous les coefficients de la ligne Z sont négatifs ou nuls</strong>
+                        </div>
+                    </div>
+                    <div class="quiz-option">
+                        <div class="option-indicator">C</div>
+                        <div class="option-text">
+                            <strong>Le tableau ne change plus</strong>
+                        </div>
+                    </div>
+                    <div class="quiz-option">
+                        <div class="option-indicator">D</div>
+                        <div class="option-text">
+                            <strong>Toutes les variables sont entières</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-actions">
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Précédent
+                    </button>
+                    <button class="btn btn-primary">
+                        Suivant
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 4rem;">
+                <button class="btn btn-accent" style="font-size: 1.3rem; padding: 1.5rem 3rem;">
+                    <i class="fas fa-rocket"></i>
+                    Commencer Votre Parcours d'Apprentissage
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.slider').forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + 'Value');
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+                updateProblemStatement();
+            });
+        });
+
+        document.querySelectorAll('.quiz-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.style.background = '';
+                    opt.style.borderColor = '';
+                });
+                this.style.background = 'rgba(26, 115, 232, 0.2)';
+                this.style.borderColor = 'var(--primary)';
+            });
+        });
+
+        function updateProblemStatement() {
+            const coefX1 = document.getElementById('coefX1').value;
+            const coefX2 = document.getElementById('coefX2').value;
+            const constraint1 = document.getElementById('constraint1').value;
+            
+            document.getElementById('problem-statement').innerHTML = 
+                `Maximiser Z = ${coefX1}x₁ + ${coefX2}x₂<br>
+                 Sous contraintes: 2x₁ + x₂ ≤ ${constraint1}, x₁ + 2x₂ ≤ 12, x₁, x₂ ≥ 0`;
+        }
+
+        function checkAnswer(problemNumber) {
+            let feedbackElement, isCorrect, message;
+            
+            if (problemNumber === 1) {
+                const answer = document.getElementById('answer1').value;
+                feedbackElement = document.getElementById('feedback1');
+                isCorrect = parseInt(answer) === 20;
+                message = isCorrect 
+                    ? 'Correct ! La valeur optimale est bien 20.'
+                    : 'Incorrect. Essayez de résoudre le problème étape par étape.';
+            } else if (problemNumber === 2) {
+                const answer = document.getElementById('answer2').value;
+                feedbackElement = document.getElementById('feedback2');
+                isCorrect = answer === 'x1';
+                message = isCorrect 
+                    ? 'Correct ! La variable x₁ entre en base car elle a le coefficient le plus négatif.'
+                    : 'Incorrect. Vérifiez le critère de sélection de la variable entrante.';
+            }
+            
+            feedbackElement.textContent = message;
+            feedbackElement.className = `problem-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('graphCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+            
+            ctx.fillStyle = 'rgba(26, 115, 232, 0.2)';
+            ctx.fillRect(50, 50, canvas.width - 100, canvas.height - 100);
+            
+            ctx.strokeStyle = 'var(--primary-light)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, canvas.height - 50);
+            ctx.lineTo(canvas.width - 50, 50);
+            ctx.stroke();
+            
+            ctx.fillStyle = 'var(--accent)';
+            ctx.beginPath();
+            ctx.arc(canvas.width/2, canvas.height/2, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = 'var(--light)';
+            ctx.font = '16px Arial';
+            ctx.fillText('Région réalisable', canvas.width/2 - 60, canvas.height/2 - 20);
+            ctx.fillText('Solution optimale', canvas.width/2 + 20, canvas.height/2 + 5);
+        });
+    </script>
+</body>
+</html>

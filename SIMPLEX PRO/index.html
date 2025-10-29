@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplexPro - Expert en Optimisation Linéaire</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components/navbar.css">
+    <link rel="stylesheet" href="css/components/animations.css">
+    <link rel="stylesheet" href="css/themes/dark.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-project-diagram logo-icon"></i>
+                SimplexPro
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Accueil</a></li>
+                <li><a href="pages/lessons.html" class="nav-link">Leçons</a></li>
+                <li><a href="pages/calculator.html" class="nav-link">Calculateur</a></li>
+                <li><a href="pages/ai-assistant.html" class="nav-link">Assistant IA</a></li>
+                <li><a href="pages/examples.html" class="nav-link">Exemples</a></li>
+                <li><a href="pages/history.html" class="nav-link">Historique</a></li>
+            </ul>
+            <div class="theme-switcher">
+                <button class="theme-btn" data-theme="dark"><i class="fas fa-moon"></i></button>
+                <button class="theme-btn" data-theme="light"><i class="fas fa-sun"></i></button>
+            </div>
+        </div>
+    </nav>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title floating">SIMPLXE-PROGRAM</h1>
+                <p class="hero-subtitle">
+                    Une plateforme complète pour maîtriser et appliquer l'algorithme du Simplexe. 
+                    Des outils professionnels pour résoudre tous vos problèmes d'optimisation linéaire.
+                </p>
+                <div class="hero-buttons">
+                    <a href="pages/calculator.html" class="btn btn-primary">
+                        <i class="fas fa-rocket"></i> Commencer maintenant
+                    </a>
+                    <a href="pages/lessons.html" class="btn btn-secondary">
+                        <i class="fas fa-graduation-cap"></i> Apprendre les bases
+                    </a>
+                    <a href="pages/ai-assistant.html" class="btn btn-accent">
+                        <i class="fas fa-robot"></i> Assistant IA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Fonctionnalités Premium</h2>
+            <p class="section-subtitle">Une suite complète d'outils professionnels pour maîtriser l'algorithme du Simplexe</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-chalkboard-teacher feature-icon"></i>
+                    <h3 class="feature-title">Leçons Interactives</h3>
+                    <p class="feature-description">
+                        Apprenez l'algorithme du Simplexe étape par étape avec des explications détaillées, des exemples concrets et des visualisations interactives.
+                    </p>
+                    <a href="pages/lessons.html" class="feature-link">Explorer →</a>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-calculator feature-icon"></i>
+                    <h3 class="feature-title">Calculateur Avancé</h3>
+                    <p class="feature-description">
+                        Résolvez n'importe quel problème d'optimisation linéaire avec notre calculateur puissant qui affiche tous les tableaux et étapes intermédiaires.
+                    </p>
+                    <a href="pages/calculator.html" class="feature-link">Utiliser →</a>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-robot feature-icon"></i>
+                    <h3 class="feature-title">Assistant IA Intelligent</h3>
+                    <p class="feature-description">
+                        Notre IA comprend vos problèmes en langage naturel et génère automatiquement les solutions complètes avec explications détaillées.
+                    </p>
+                    <a href="pages/ai-assistant.html" class="feature-link">Essayer →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="simplex-visualization">
+        <div class="container">
+            <h2 class="section-title">Visualisation Graphique</h2>
+            <div id="graphContainer"></div>
+        </div>
+    </section>
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="100">0</div>
+                    <div class="stat-label">Exemples Résolus</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="50">0</div>
+                    <div class="stat-label">Leçons Disponibles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="1000">0</div>
+                    <div class="stat-label">Utilisateurs Satisfaits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="24">0</div>
+                    <div class="stat-label">Heures de Support</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>SimplexPro</h3>
+                    <p>La plateforme ultime pour l'optimisation linéaire et l'algorithme du Simplexe.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="pages/lessons.html">Leçons</a></li>
+                        <li><a href="pages/calculator.html">Calculateur</a></li>
+                        <li><a href="pages/ai-assistant.html">Assistant IA</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Ressources</h4>
+                    <ul>
+                        <li><a href="pages/examples.html">Exemples</a></li>
+                        <li><a href="pages/history.html">Historique</a></li>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 SimplexPro. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="js/simplex-solver.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const problem = {
+                type: 'max',
+                objective: { coefficients: { x1: 3, x2: 2 }, expression: '3x1 + 2x2' },
+                constraints: [
+                    { coefficients: { x1: 2, x2: 1 }, operator: '<=', rhs: 18, expression: '2x1 + x2 ≤ 18' },
+                    { coefficients: { x1: 2, x2: 3 }, operator: '<=', rhs: 42, expression: '2x1 + 3x2 ≤ 42' },
+                    { coefficients: { x1: 3, x2: 1 }, operator: '<=', rhs: 24, expression: '3x1 + x2 ≤ 24' }
+                ],
+                variables: ['x1', 'x2']
+            };
+            const solver = new SimplexSolver();
+            solver.defineProblem(problem);
+            solver.solve();
+            solver.createGraphVisualization('graphContainer');
+        });
+    </script>
+</body>
+</html>
